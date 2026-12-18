@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reportes</title>
+<style>
+:root { color-scheme: light; --fondo:#f5f6f8; --sup:#fff; --borde:#dfe2e7; --txt:#191919; --txt2:#5f6368; --acc:#1f6fcb; --pista:#e8ebef; --mal:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --fondo:#121212; --sup:#1c1c1c; --borde:#343434; --txt:#efefef; --txt2:#a3a3a3; --acc:#4a97ee; --pista:#2c2c2c; --mal:#f2857d; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--fondo); color: var(--txt); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+#entrada { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+#entrada form { width: min(100%, 340px); background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 24px; }
+#entrada h1 { font-size: 21px; margin: 0 0 16px; }
+#entrada label { display: block; font-size: 14px; color: var(--txt2); }
+#clave { width: 100%; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); font-size: 16px; }
+#entrada .rec { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+#entrar { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #1f6fcb; color: #fff; font-weight: 600; }
+#entrar:disabled { opacity: .6; }
+#error { color: var(--mal); font-size: 14px; margin: 12px 0 0; min-height: 1.4em; }
+
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+header { background: var(--sup); border-bottom: 1px solid var(--borde); flex: none; }
+.franja { display: flex; align-items: center; gap: 4px; padding: 0 12px; }
+nav { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+nav::-webkit-scrollbar { display: none; }
+nav button { flex: none; background: none; border: 0; white-space: nowrap; }
+#pest button { padding: 13px 14px 11px; font-weight: 600; color: var(--txt2); border-bottom: 3px solid transparent; outline-offset: -3px; }
+#pest button[aria-current] { color: var(--txt); border-color: var(--acc); }
+#sub { gap: 6px; padding: 8px 12px; border-top: 1px solid var(--borde); }
+#sub button { padding: 5px 13px; border: 1px solid var(--borde); border-radius: 99px; font-size: 14px; outline-offset: -2px; }
+#sub button[aria-current] { background: #1f6fcb; border-color: #1f6fcb; color: #fff; }
+#salir { flex: none; background: none; border: 0; color: var(--txt2); font-size: 14px; padding: 8px; }
+#cuerpo { flex: 1; min-height: 0; position: relative; }
+#cuerpo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fondo); }
+#aviso { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; color: var(--txt2); }
+#aviso button { padding: 8px 16px; border: 1px solid var(--borde); border-radius: 8px; background: var(--sup); color: var(--txt); }
+
+#resumen { position: absolute; inset: 0; overflow: auto; }
+#resumen > div { max-width: 1000px; margin: 0 auto; padding: 20px 16px 50px; }
+#resumen h1 { font-size: 22px; margin: 0 0 14px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.tarjeta { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; background: var(--sup); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+.tarjeta:hover { border-color: var(--acc); }
+.tarjeta h2 { font-size: 16px; margin: 0 0 6px; }
+.tarjeta .num { font-size: 30px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tarjeta .num small { font-size: 15px; font-weight: 400; color: var(--txt2); }
+.tarjeta p { margin: 8px 0 0; font-size: 13px; color: var(--txt2); }
+.pista { height: 8px; border-radius: 4px; background: var(--pista); overflow: hidden; margin-top: 10px; }
+.pista i { display: block; height: 100%; background: var(--acc); }
+</style>
+</head>
+<body>
+<div id="entrada" hidden>
+  <form id="form">
+    <h1>Reportes</h1>
+    <label for="clave">Clave</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <label class="rec"><input id="recordar" type="checkbox"> Recordar en este equipo</label>
+    <button id="entrar">Entrar</button>
+    <p id="error" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="franja"><nav id="pest" aria-label="Reportes"></nav><button id="salir">Salir</button></div>
+    <nav id="sub" aria-label="Secciones"></nav>
+  </header>
+  <div id="cuerpo">
+    <div id="resumen" hidden></div>
+    <div id="aviso" role="status" hidden></div>
+  </div>
+</div>
+
+<script>
+// Esta pagina no trae datos ni nombres de reportes: todo viene cifrado en los
+// archivos .enc (AES-256-GCM; la llave sale de la clave con PBKDF2).
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const GUARDA = "reportes-odk-llave";
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const aB64 = u => btoa(String.fromCharCode(...u));
+let llave = null, indice = null, actual = "", pedido = 0;
+const marcos = {};   // reporte -> iframe ya abierto (conserva sus filtros)
+
+async function bajar(ruta, cache = "no-store") {
+  const r = await fetch(ruta, { cache });
+  if (!r.ok) throw new Error("http " + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+// archivo = 12 bytes de nonce + datos cifrados (los textos van ademas en gzip)
+const descifrar = (bytes, nombre) => crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12), additionalData: new TextEncoder().encode(nombre) }, llave, bytes.slice(12));
+async function abrir(bytes, nombre) {
+  const claro = await descifrar(bytes, nombre);
+  return new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+const importar = bits => crypto.subtle.importKey("raw", bits, "AES-GCM", false, ["decrypt"]);
+async function derivar(clave) {
+  const p = JSON.parse(new TextDecoder().decode(await bajar("clave.json")));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64(p.sal), iterations: p.vueltas }, base, 256));
+}
+function guardada() { try { return sessionStorage.getItem(GUARDA) || localStorage.getItem(GUARDA); } catch { return null; } }
+function olvidar() { try { sessionStorage.removeItem(GUARDA); localStorage.removeItem(GUARDA); } catch {} }
+
+async function cargarIndice() { indice = JSON.parse(await abrir(await bajar("indice.enc"), "indice")); }
+
+function pedirClave(msg) {
+  $("#app").hidden = true; $("#entrada").hidden = false;
+  $("#error").textContent = msg || ""; $("#clave").focus();
+}
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  const b = $("#entrar"); b.disabled = true; b.textContent = "Abriendo…"; $("#error").textContent = "";
+  try {
+    const bits = await derivar($("#clave").value);
+    llave = await importar(bits);
+    await cargarIndice();
+    try { ($("#recordar").checked ? localStorage : sessionStorage).setItem(GUARDA, aB64(bits)); } catch {}
+    $("#clave").value = "";
+    mostrar();
+  } catch (err) {
+    llave = null;
+    $("#error").textContent = err.name === "OperationError" ? "Clave incorrecta." :
+      typeof DecompressionStream === "undefined" ? "Este navegador es muy antiguo. Actualízalo para ver los reportes." :
+      "No se pudo conectar. Revisa tu internet e intenta de nuevo.";
+    $("#clave").select();
+  }
+  b.disabled = false; b.textContent = "Entrar";
+};
+$("#salir").onclick = () => { olvidar(); location.hash = ""; location.reload(); };
+
+// ---------- fotos: cada una es un archivo cifrado que se baja al verla.
+// Los reportes piden «fotos/x.jpg» como siempre; aqui se cambia por la foto ya
+// descifrada. conFotos corre dentro de cada reporte antes que su propio codigo.
+const fotos = {}, urls = {};
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+function urlFoto(archivo) {
+  return urls[archivo] = urls[archivo] || bajar("f/" + archivo, "default").then(b => descifrar(b, "foto"))
+    .then(c => URL.createObjectURL(new Blob([c], { type: "image/jpeg" })))
+    .catch(e => { delete urls[archivo]; throw e; });
+}
+function conFotos(w, id) {
+  const mapa = fotos[id], P = w.HTMLImageElement.prototype, d = Object.getOwnPropertyDescriptor(P, "src"), pide = new WeakMap();
+  const busca = v => { try { return mapa[decodeURIComponent(v)]; } catch { return undefined; } };
+  const trae = (img, a) => { pide.set(img, a); urlFoto(a).then(u => { if (pide.get(img) === a) d.set.call(img, u); }, () => { img.alt = "No se pudo cargar la foto"; }); };
+  const vista = new w.IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { vista.unobserve(e.target); trae(e.target, pide.get(e.target)); } }), { rootMargin: "300px" });
+  const espera = (img, a) => { pide.set(img, a); d.set.call(img, PIXEL); vista.observe(img); };
+  Object.defineProperty(P, "src", { configurable: true, enumerable: true, get: d.get, set(v) {
+    const a = busca(String(v));
+    if (!a) { pide.delete(this); d.set.call(this, v); } else if (this.loading === "lazy") espera(this, a); else trae(this, a);
+  } });
+  new w.MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    for (const img of n.matches("img") ? [n] : n.querySelectorAll("img")) { const a = busca(img.getAttribute("src") || ""); if (a) espera(img, a); }
+  }))).observe(w.document, { childList: true, subtree: true });
+}
+
+// ---------- pestañas: #reporte o #reporte-seccion
+function ruta() {
+  const [r, s] = location.hash.slice(1).split("-");
+  const rep = indice.reportes.find(x => x.id === r);
+  if (!rep) return [null, null];
+  return [rep, rep.secciones.find(x => x.id === s) || rep.secciones.find(x => x.id === rep.vista) || rep.secciones[0]];
+}
+function mostrar() {
+  $("#entrada").hidden = true; $("#app").hidden = false;
+  document.title = indice.titulo;
+  pintar();
+}
+function boton(txt, hash, on) { return `<button data-h="${hash}"${on ? ' aria-current="page"' : ""}>${esc(txt)}</button>`; }
+async function pintar() {
+  const [rep, sec] = ruta();
+  $("#pest").innerHTML = boton("Resumen", "", !rep) + indice.reportes.map(r => boton(r.nombre, r.id, r === rep)).join("");
+  $("#sub").hidden = !rep;
+  $("#sub").innerHTML = rep ? rep.secciones.map(s => boton(s.nombre, rep.id + "-" + s.id, s === sec)).join("") : "";
+  document.querySelectorAll("nav [aria-current]").forEach(b => b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.offsetLeft - 40 }));
+  $("#resumen").hidden = !!rep; $("#aviso").hidden = true;
+  for (const k in marcos) marcos[k].hidden = !rep || k !== rep.id;
+  if (!rep) { actual = ""; pintarResumen(); return; }
+  const mismo = actual === rep.id; actual = rep.id; rep.vista = sec.id;
+  if (marcos[rep.id]) { seccion(rep, sec, mismo); return; }
+  const n = ++pedido;
+  $("#aviso").hidden = false; $("#aviso").textContent = "Abriendo " + rep.nombre + "…";
+  try {
+    const p = JSON.parse(await abrir(await bajar(rep.archivo), rep.id));
+    if (marcos[rep.id]) return;
+    fotos[rep.id] = p.fotos;
+    const f = document.createElement("iframe");
+    f.title = rep.nombre; f.hidden = actual !== rep.id;
+    f.onload = () => {
+      f.onload = null;
+      const st = f.contentDocument.createElement("style");
+      st.textContent = rep.css; f.contentDocument.head.append(st);
+      seccion(rep, rep.secciones.find(x => x.id === rep.vista), false);
+      if (actual === rep.id) $("#aviso").hidden = true;
+    };
+    f.src = URL.createObjectURL(new Blob([p.html], { type: "text/html;charset=utf-8" }));
+    marcos[rep.id] = f; $("#cuerpo").append(f);
+  } catch (err) {
+    if (n !== pedido || actual !== rep.id) return;
+    // pudo publicarse una version nueva mientras la pagina estaba abierta
+    $("#aviso").innerHTML = `<span>No se pudo abrir ${esc(rep.nombre)}.</span><button>Volver a cargar</button>`;
+    $("#aviso button").onclick = () => location.reload();
+  }
+}
+// La seccion se cambia con los botones que el reporte ya trae (van ocultos)
+function seccion(rep, sec, mover) {
+  const d = marcos[rep.id].contentDocument;
+  const b = d && d.querySelector(sec.control);
+  if (!b || (!mover && rep.puesta === sec.id)) return;
+  rep.puesta = sec.id;
+  if (sec.valor === null) b.click();
+  else { b.value = sec.valor; b.dispatchEvent(new Event("change", { bubbles: true })); }
+  if (sec.ir) { d.querySelector(sec.ir).scrollIntoView({ block: "start" }); return; }
+  const a = rep.ancla && d.querySelector(rep.ancla);
+  if (mover && a && a.getBoundingClientRect().top > marcos[rep.id].clientHeight * .45) a.scrollIntoView({ block: "start" });
+}
+function pintarResumen() {
+  $("#resumen").innerHTML = `<div><h1>Avance</h1><div class="tarjetas">` + indice.resumen.map(t => {
+    const p = t.total ? 100 * t.hechos / t.total : 0;
+    return `<button class="tarjeta" data-h="${t.ir}"><h2>${esc(t.nombre)}</h2><div class="num">${t.hechos} <small>de ${t.total} locales · ${Math.floor(p)}%</small></div>
+      <div class="pista"><i style="width:${p}%"></i></div><p>${esc(t.nota)}</p></button>`;
+  }).join("") + `</div></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-h]"); if (!b) return;
+  if (location.hash.slice(1) === b.dataset.h) pintar(); else location.hash = b.dataset.h;
+});
+window.addEventListener("hashchange", () => { if (indice) pintar(); });
+
+(async () => {
+  const g = guardada();
+  if (!g) return pedirClave();
+  try { llave = await importar(b64(g)); await cargarIndice(); mostrar(); }
+  catch (err) {
+    llave = null;
+    if (err.name === "OperationError") { olvidar(); pedirClave("La clave cambió. Escríbela de nuevo."); }
+    else pedirClave("No se pudo conectar. Revisa tu internet e intenta de nuevo.");
+  }
+})();
+</script>
+</body>
+</html>
